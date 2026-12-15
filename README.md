@@ -1,1 +1,1 @@
-Ineractive Alarm 1.0v Sürüm
+Ineractive Alarm v1.0 Sürüm
