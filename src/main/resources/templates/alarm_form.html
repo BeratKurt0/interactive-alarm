@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/sablon :: head(${alarmId == null ? 'Yeni alarm' : 'Alarmı düzenle'})}"></head>
+<body>
+<header th:replace="~{fragments/sablon :: ustBar(${alarmId == null ? 'Yeni alarm' : 'Alarmı düzenle'}, '/')}"></header>
+
+<main class="sayfa">
+    <div th:replace="~{fragments/sablon :: mesajlar}"></div>
+
+    <!-- Yeni alarm: POST /alarm/yeni, duzenleme: POST /alarm/{id}/duzenle -->
+    <form th:action="${alarmId == null} ? @{/alarm/yeni} : @{/alarm/{id}/duzenle(id=${alarmId})}"
+          th:object="${alarmIstek}" method="post" novalidate>
+
+        <div class="kart">
+            <input class="saat-girdi" type="time" th:field="*{saat}" required aria-label="Alarm saati">
+            <small class="alan-hata" th:if="${#fields.hasErrors('saat')}" th:errors="*{saat}"></small>
+
+            <div class="alan">
+                <span class="alan-baslik">Tekrar</span>
+                <div class="gun-secici">
+                    <label th:each="g : ${T(com.interaktif.alarm.kontrol.Gorunum).GUNLER}">
+                        <input type="checkbox" th:field="*{tekrarGunleri}" th:value="${g.key}">
+                        <span th:text="${g.value}">Pzt</span>
+                    </label>
+                </div>
+                <small class="soluk kucuk">Hiçbir gün seçmezsen alarm bir kez çalar.</small>
+            </div>
+
+            <label class="alan">
+                <span>Etiket</span>
+                <input class="girdi" th:field="*{etiket}" th:errorclass="hatali" placeholder="Örn. Okul, Spor" maxlength="60">
+                <small class="alan-hata" th:if="${#fields.hasErrors('etiket')}" th:errors="*{etiket}"></small>
+            </label>
+        </div>
+
+        <h2 class="bolum-baslik">Susturma oyunu</h2>
+        <div class="kart">
+            <label class="alan" style="margin-top:0">
+                <span>Mini oyun</span>
+                <select class="girdi" th:field="*{miniOyunId}">
+                    <option value="">Oyunsuz (doğrudan sustur)</option>
+                    <option th:each="o : ${oyunlar}" th:value="${o.id}" th:text="${o.ad}">Matematik</option>
+                </select>
+            </label>
+            <div class="alan">
+                <span class="alan-baslik">Zorluk</span>
+                <div class="bolumlu">
+                    <label th:each="z : ${T(com.interaktif.alarm.kontrol.Gorunum).ZORLUKLAR}">
+                        <input type="radio" th:field="*{zorluk}" th:value="${z.key}">
+                        <span th:text="${z.value}">Orta</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="bolum-baslik">Ses ve erteleme</h2>
+        <div class="kart">
+            <label class="alan" style="margin-top:0">
+                <span>Alarm sesi</span>
+                <select class="girdi" th:field="*{alarmSesiId}" th:errorclass="hatali">
+                    <option th:each="s : ${sesler}" th:value="${s.id}" th:text="${s.ad}">Klasik Zil</option>
+                </select>
+                <small class="alan-hata" th:if="${#fields.hasErrors('alarmSesiId')}" th:errors="*{alarmSesiId}"></small>
+            </label>
+            <label class="alan">
+                <span>Ses seviyesi: <b id="sesDegeri">80</b></span>
+                <input type="range" min="0" max="100" step="5" th:field="*{sesSeviyesi}" data-deger-hedef="#sesDegeri">
+            </label>
+            <div class="satir">
+                <span class="yazi">Titreşim</span>
+                <input type="checkbox" class="anahtar-kutu" th:field="*{titresim}">
+            </div>
+            <div class="iki-sutun" style="margin-top:8px">
+                <label class="alan">
+                    <span>Erteleme süresi</span>
+                    <select class="girdi" th:field="*{ertelemeDakika}">
+                        <option th:each="d : ${ {1, 3, 5, 10, 15, 20, 30} }" th:value="${d}" th:text="${d} + ' dk'">5 dk</option>
+                    </select>
+                </label>
+                <label class="alan">
+                    <span>Erteleme hakkı</span>
+                    <select class="girdi" th:field="*{maxErtelemeSayisi}">
+                        <option th:each="d : ${#numbers.sequence(0, 10)}" th:value="${d}" th:text="${d == 0 ? 'Yok' : d + ' kez'}">3 kez</option>
+                    </select>
+                </label>
+            </div>
+            <small class="alan-hata" th:if="${#fields.hasErrors('ertelemeDakika')}" th:errors="*{ertelemeDakika}"></small>
+            <small class="alan-hata" th:if="${#fields.hasErrors('maxErtelemeSayisi')}" th:errors="*{maxErtelemeSayisi}"></small>
+        </div>
+
+        <div class="buton-grup">
+            <button class="buton tam" type="submit" th:text="${alarmId == null ? 'Alarmı kur' : 'Kaydet'}">Alarmı kur</button>
+        </div>
+    </form>
+
+    <!-- Silme formu ayri: form icinde form olamaz -->
+    <form th:if="${alarmId != null}" th:action="@{/alarm/{id}/sil(id=${alarmId})}" method="post"
+          data-onay="Bu alarm silinsin mi?" class="buton-grup" style="margin-top:10px">
+        <button class="buton tam tehlike" type="submit">Alarmı sil</button>
+    </form>
+</main>
+
+<nav th:replace="~{fragments/sablon :: altMenu('alarmlar')}"></nav>
+</body>
+</html>

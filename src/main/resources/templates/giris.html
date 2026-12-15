@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/sablon :: head('Giriş')}"></head>
+<body>
+<main class="sayfa menusuz">
+    <div class="giris-ust">
+        <div class="logo-ikon">
+            <svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9.5V13l2.5 1.6M4.5 5.5l3-2.5M19.5 5.5l-3-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </div>
+        <h1>Tekrar hoş geldin</h1>
+        <p>Alarmlarına ulaşmak için giriş yap</p>
+    </div>
+
+    <div th:if="${param.kayit}" class="uyari uyari-basari">Kaydın oluşturuldu, şimdi giriş yapabilirsin.</div>
+    <div th:if="${param.cikis}" class="uyari uyari-basari">Çıkış yaptın. Görüşmek üzere!</div>
+    <div th:if="${param.hata}" class="uyari uyari-hata">Email ya da şifre hatalı.</div>
+
+    <!-- Form, POST /giris adresine gonderilir; istegi Spring Security yakalar -->
+    <form class="kart" th:action="@{/giris}" method="post" style="margin-top:16px">
+        <label class="alan" style="margin-top:0">
+            <span>Email</span>
+            <input class="girdi" type="email" name="email" autocomplete="email" required autofocus>
+        </label>
+        <label class="alan">
+            <span>Şifre</span>
+            <input class="girdi" type="password" name="sifre" autocomplete="current-password" required>
+        </label>
+        <div class="buton-grup">
+            <button class="buton tam" type="submit">Giriş yap</button>
+        </div>
+    </form>
+
+    <p class="alt-baglanti">Hesabın yok mu? <a th:href="@{/kayit}">Kayıt ol</a></p>
+    <p class="alt-baglanti" style="margin-top:8px"><a th:href="@{/}" class="soluk">Ana sayfaya dön</a></p>
+</main>
+</body>
+</html>

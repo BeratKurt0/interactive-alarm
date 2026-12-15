@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/sablon :: head('İstatistik')}"></head>
+<body>
+<header th:replace="~{fragments/sablon :: ustBar('', null)}"></header>
+
+<main class="sayfa">
+    <nav class="sekme" aria-label="Zaman aralığı" style="margin-top:8px">
+        <a th:href="@{/istatistik(gun=7)}" th:classappend="${gun == 7} ? 'aktif'">Son 7 gün</a>
+        <a th:href="@{/istatistik(gun=30)}" th:classappend="${gun == 30} ? 'aktif'">Son 30 gün</a>
+    </nav>
+
+    <div class="kart seri-kart">
+        <div class="seri-sayi" th:text="${ozet.uyanmaSerisi}">0</div>
+        <div>
+            <h3>günlük uyanma serisi</h3>
+            <p class="soluk kucuk" style="margin:0">Alarm kaçırmadan art arda uyandığın gün sayısı</p>
+        </div>
+    </div>
+
+    <h2 class="bolum-baslik">Alarmlar</h2>
+    <div class="istatistik-izgara">
+        <div class="kart"><div class="deger" th:text="${ozet.toplamCalma}">0</div><div class="etiket">Çalma</div></div>
+        <div class="kart"><div class="deger" th:text="${ozet.susturulan}">0</div><div class="etiket">Zamanında kalkış</div></div>
+        <div class="kart"><div class="deger" th:text="${ozet.kacirilan}">0</div><div class="etiket">Kaçırılan</div></div>
+        <div class="kart"><div class="deger" th:text="${ozet.toplamErteleme}">0</div><div class="etiket">Erteleme</div></div>
+    </div>
+    <div class="kart" style="margin-top:12px">
+        <div class="etiket">Ortalama uyanma süresi</div>
+        <div class="deger" th:if="${ozet.ortalamaUyanmaSaniye != null}"
+             th:text="${ozet.ortalamaUyanmaSaniye / 60} + ' dk ' + ${ozet.ortalamaUyanmaSaniye % 60} + ' sn'">2 dk 10 sn</div>
+        <div class="deger soluk" th:if="${ozet.ortalamaUyanmaSaniye == null}">–</div>
+        <p class="soluk kucuk" style="margin:4px 0 0">Alarm çalmaya başladıktan susturulana kadar geçen süre</p>
+    </div>
+
+    <h2 class="bolum-baslik">Mini oyunlar (tüm zamanlar)</h2>
+    <div class="kart">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <div class="etiket">Başarı oranı</div>
+            <div class="deger" th:text="'%' + ${ozet.basariOrani}">%0</div>
+        </div>
+        <div class="cubuk"><span th:style="'width:' + ${ozet.basariOrani} + '%'"></span></div>
+        <p class="soluk kucuk" style="margin:8px 0 0"
+           th:text="${ozet.toplamOyun} + ' oyunun ' + ${ozet.basariliOyun} + ' tanesi kazanıldı'">0 oyun</p>
+    </div>
+</main>
+
+<nav th:replace="~{fragments/sablon :: altMenu('istatistik')}"></nav>
+</body>
+</html>

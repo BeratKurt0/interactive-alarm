@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/sablon :: head('Alarmlar')}"></head>
+<body th:with="saatBicimi=${tema != null and !tema.saatFormati24 ? 'hh:mm a' : 'HH:mm'}">
+<header th:replace="~{fragments/sablon :: ustBar('', null)}"></header>
+
+<main class="sayfa">
+    <section class="karsilama">
+        <div class="selam" th:text="${selamlama}">Günaydın, Ali!</div>
+        <div class="canli-saat" data-canli-saat th:data-24="${tema == null or tema.saatFormati24}">07:00</div>
+        <div class="alt-bilgi" th:if="${enYakinMetin}">Sıradaki alarm <strong th:text="${enYakinMetin}">7 sa sonra</strong></div>
+        <div class="alt-bilgi" th:unless="${enYakinMetin}">Açık alarm yok, keyfine bak.</div>
+    </section>
+
+    <div th:replace="~{fragments/sablon :: mesajlar}"></div>
+
+    <h2 class="bolum-baslik">Alarmlarım</h2>
+
+    <div th:if="${#lists.isEmpty(alarmlar)}" class="kart bos-durum">
+        <div class="buyuk-ikon">
+            <svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5V13l2.5 1.6M4.5 5.5l3-2.5M19.5 5.5l-3-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Henüz alarm kurmadın</h3>
+        <p class="soluk kucuk">İlk alarmını kur, uyanmak için hangi oyunu oynayacağını seç.</p>
+        <a class="buton" th:href="@{/alarm/yeni}">Alarm kur</a>
+    </div>
+
+    <div th:each="alarm : ${alarmlar}" class="kart alarm-kart" th:classappend="${!alarm.aktif} ? 'pasif'">
+        <a class="bilgi" th:href="@{/alarm/{id}/duzenle(id=${alarm.id})}" style="text-decoration:none;color:inherit">
+            <div class="alarm-saat" th:text="${#temporals.format(alarm.saat, saatBicimi)}">07:00</div>
+            <div class="alarm-etiket" th:text="${alarm.etiket != null ? alarm.etiket : 'Alarm'}">Alarm</div>
+            <div class="etiketler">
+                <span class="cip" th:classappend="${!alarm.aktif} ? 'gri'"
+                      th:text="${T(com.interaktif.alarm.kontrol.Gorunum).tekrarMetni(alarm.tekrarGunleri)}">Hafta içi</span>
+                <span class="cip gri" th:if="${alarm.miniOyun != null}" th:text="${alarm.miniOyun.ad}">Matematik</span>
+                <span class="cip gri" th:if="${alarm.aktif}" th:text="${kalanSureler[alarm.id]}">7 sa sonra</span>
+            </div>
+        </a>
+        <form th:action="@{/alarm/{id}/aktiflik(id=${alarm.id})}" method="post">
+            <button type="submit" class="anahtar" th:classappend="${alarm.aktif} ? 'acik'"
+                    th:attr="aria-label=${alarm.aktif ? 'Alarmı kapat' : 'Alarmı aç'}, aria-pressed=${alarm.aktif}"></button>
+        </form>
+    </div>
+</main>
+
+<a class="fab" th:href="@{/alarm/yeni}" aria-label="Yeni alarm">
+    <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+</a>
+<nav th:replace="~{fragments/sablon :: altMenu('alarmlar')}"></nav>
+</body>
+</html>

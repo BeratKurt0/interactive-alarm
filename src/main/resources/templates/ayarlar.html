@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/sablon :: head('Ayarlar')}"></head>
+<body>
+<header th:replace="~{fragments/sablon :: ustBar('', null)}"></header>
+
+<main class="sayfa">
+    <div class="kart ozellik" style="align-items:center">
+        <span class="ikon" style="font-weight:800;font-size:18px"
+              th:text="${#strings.substring(kullanici.ad, 0, 1) + #strings.substring(kullanici.soyad, 0, 1)}">AY</span>
+        <div style="flex:1;min-width:0">
+            <h3 th:text="${kullanici.ad + ' ' + kullanici.soyad}">Ali Yılmaz</h3>
+            <p class="soluk kucuk" style="margin:0" th:text="${kullanici.email}">ali@ornek.com</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/sablon :: mesajlar}"></div>
+
+    <form th:action="@{/ayarlar}" th:object="${tercihIstek}" method="post" novalidate>
+        <h2 class="bolum-baslik">Tema rengi</h2>
+        <div class="kart">
+            <div class="renkler">
+                <button type="button" class="renk-ornek" th:each="r : ${ {'#6C5CE7', '#0984E3', '#00B894', '#E17055', '#E84393', '#FDCB6E', '#2D3436'} }"
+                        th:style="'background:' + ${r}" th:attr="data-renk-sec=${r}, aria-label=${r}"
+                        th:classappend="${#strings.equalsIgnoreCase(r, tercihIstek.temaRengi)} ? 'secili'"></button>
+                <label class="ozel-renk" title="Özel renk">
+                    <input type="color" class="renk-ornek" th:field="*{temaRengi}" data-tema-renk aria-label="Özel renk">
+                </label>
+            </div>
+            <small class="alan-hata" th:if="${#fields.hasErrors('temaRengi')}" th:errors="*{temaRengi}"></small>
+        </div>
+
+        <h2 class="bolum-baslik">Arka plan deseni</h2>
+        <div class="desenler">
+            <label th:each="d : ${T(com.interaktif.alarm.kontrol.Gorunum).DESENLER}">
+                <input type="radio" th:field="*{temaDeseni}" th:value="${d.key}">
+                <span class="desen-kutu" th:classappend="'desen-' + ${d.key}" th:text="${d.value}">Düz</span>
+            </label>
+        </div>
+
+        <h2 class="bolum-baslik">Sana nasıl seslenelim?</h2>
+        <div class="kart" style="padding-top:4px;padding-bottom:4px">
+            <label class="secenek" th:each="h : ${T(com.interaktif.alarm.kontrol.Gorunum).HITAPLAR}">
+                <input type="radio" th:field="*{hitapSekli}" th:value="${h.key}">
+                <span th:text="${h.value}">Adımla</span>
+            </label>
+            <div id="ozelHitapAlani" class="alan" style="margin:0 0 12px">
+                <input class="girdi" th:field="*{ozelHitap}" th:errorclass="hatali" placeholder="Örn. Kaptan, Şampiyon" maxlength="40">
+                <small class="alan-hata" th:if="${#fields.hasErrors('ozelHitap')}" th:errors="*{ozelHitap}"></small>
+            </div>
+        </div>
+
+        <h2 class="bolum-baslik">Görünüm</h2>
+        <div class="kart" style="padding-top:4px;padding-bottom:4px">
+            <div class="satir">
+                <span class="yazi">Karanlık mod</span>
+                <input type="checkbox" class="anahtar-kutu" th:field="*{karanlikMod}">
+            </div>
+            <div class="satir">
+                <span class="yazi">24 saat biçimi<small>Kapalıysa 07:00 ÖÖ gibi gösterilir</small></span>
+                <input type="checkbox" class="anahtar-kutu" th:field="*{saatFormati24}">
+            </div>
+        </div>
+
+        <div class="buton-grup">
+            <button class="buton tam" type="submit">Ayarları kaydet</button>
+        </div>
+    </form>
+
+    <form th:action="@{/cikis}" method="post" class="buton-grup" style="margin-top:10px">
+        <button class="buton tam ikincil" type="submit">Çıkış yap</button>
+    </form>
+</main>
+
+<nav th:replace="~{fragments/sablon :: altMenu('ayarlar')}"></nav>
+</body>
+</html>

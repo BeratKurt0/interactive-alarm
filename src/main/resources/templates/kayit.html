@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/sablon :: head('Kayıt ol')}"></head>
+<body>
+<main class="sayfa menusuz">
+    <div class="giris-ust">
+        <h1>Hesap oluştur</h1>
+        <p>Bir dakikada hazırsın</p>
+    </div>
+
+    <div th:replace="~{fragments/sablon :: mesajlar}"></div>
+
+    <!-- Form bilgileri POST /kayit ile KayitKontrol'e gider ve KayitIstek nesnesine aktarilir -->
+    <form class="kart" th:action="@{/kayit}" th:object="${kayitIstek}" method="post" style="margin-top:16px" novalidate>
+        <div class="iki-sutun">
+            <label class="alan">
+                <span>Ad</span>
+                <input class="girdi" th:field="*{ad}" th:errorclass="hatali" autocomplete="given-name">
+                <small class="alan-hata" th:if="${#fields.hasErrors('ad')}" th:errors="*{ad}"></small>
+            </label>
+            <label class="alan">
+                <span>Soyad</span>
+                <input class="girdi" th:field="*{soyad}" th:errorclass="hatali" autocomplete="family-name">
+                <small class="alan-hata" th:if="${#fields.hasErrors('soyad')}" th:errors="*{soyad}"></small>
+            </label>
+        </div>
+        <label class="alan">
+            <span>Kullanıcı adı</span>
+            <input class="girdi" th:field="*{kullaniciAdi}" th:errorclass="hatali" autocomplete="username">
+            <small class="alan-hata" th:if="${#fields.hasErrors('kullaniciAdi')}" th:errors="*{kullaniciAdi}"></small>
+        </label>
+        <label class="alan">
+            <span>Email</span>
+            <input class="girdi" type="email" th:field="*{email}" th:errorclass="hatali" autocomplete="email">
+            <small class="alan-hata" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+        </label>
+        <label class="alan">
+            <span>Şifre</span>
+            <input class="girdi" type="password" th:field="*{sifre}" th:errorclass="hatali" autocomplete="new-password">
+            <small class="alan-hata" th:if="${#fields.hasErrors('sifre')}" th:errors="*{sifre}"></small>
+        </label>
+        <div class="buton-grup">
+            <button class="buton tam" type="submit">Kayıt ol</button>
+        </div>
+    </form>
+
+    <p class="alt-baglanti">Zaten hesabın var mı? <a th:href="@{/giris}">Giriş yap</a></p>
+</main>
+</body>
+</html>

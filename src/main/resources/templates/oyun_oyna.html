@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/sablon :: head(${oyun.ad})}"></head>
+<body>
+<header th:replace="~{fragments/sablon :: ustBar(${oyun.ad}, '/oyunlar')}"></header>
+
+<main class="sayfa" id="antrenman" th:attr="data-oyun-kodu=${oyun.kod}">
+
+    <!-- 1) Hazirlik: aciklama + zorluk secimi -->
+    <section id="bolumHazirlik">
+        <div class="kart ozellik">
+            <span class="ikon" style="font-size:24px"
+                  th:text="${T(com.interaktif.alarm.kontrol.Gorunum).OYUN_SIMGELERI.getOrDefault(oyun.kod, '🎮')}">🧮</span>
+            <div>
+                <h3 th:text="${oyun.ad}">Matematik</h3>
+                <p th:text="${oyun.aciklama}">Açıklama</p>
+            </div>
+        </div>
+        <h2 class="bolum-baslik">Zorluk</h2>
+        <div class="bolumlu">
+            <label th:each="z : ${T(com.interaktif.alarm.kontrol.Gorunum).ZORLUKLAR}">
+                <input type="radio" name="zorluk" th:value="${z.key}" th:checked="${z.key.name() == 'ORTA'}">
+                <span th:text="${z.value}">Orta</span>
+            </label>
+        </div>
+        <div class="buton-grup">
+            <button id="basla" class="buton tam" type="button">Başla</button>
+        </div>
+    </section>
+
+    <!-- 2) Oyun -->
+    <section id="bolumOyun" hidden>
+        <div id="oyunMesaj" class="uyari uyari-hata" hidden></div>
+        <div id="oyunAlani" class="oyun-alani antrenman-alan"></div>
+        <div class="buton-grup">
+            <button id="vazgec" class="buton tam ikincil" type="button">Vazgeç</button>
+        </div>
+    </section>
+
+    <!-- 3) Sonuc -->
+    <section id="bolumSonuc" hidden>
+        <div class="kart sonuc-kart">
+            <h2 id="sonucBaslik">Tebrikler!</h2>
+            <div class="sonuc-puan" id="sonucPuan">0</div>
+            <div class="etiket">puan</div>
+            <p class="soluk" id="sonucDetay"></p>
+        </div>
+        <div class="buton-grup">
+            <button id="tekrar" class="buton tam" type="button">Tekrar oyna</button>
+            <a class="buton tam ikincil" th:href="@{/oyunlar}">Diğer oyunlar</a>
+        </div>
+    </section>
+</main>
+
+<nav th:replace="~{fragments/sablon :: altMenu('oyunlar')}"></nav>
+<script th:src="@{/js/oyun-cercevesi.js}" defer></script>
+<script th:src="@{/js/antrenman.js}" defer></script>
+</body>
+</html>

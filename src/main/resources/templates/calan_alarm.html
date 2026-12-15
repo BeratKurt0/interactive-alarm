@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/sablon :: head('Alarm çalıyor')}"></head>
+<body class="calan-govde">
+<!-- Calan alarm verisi JavaScript'e HTML ozelligi (data-kayit) ile aktarilir -->
+<main class="calan-sayfa" id="calanAlarm" th:attr="data-kayit=${kayitJson}">
+
+    <!-- 1) Alarm caliyor ekrani -->
+    <section id="bolumCaliyor" class="calan-bolum">
+        <div class="calan-selam" th:text="${selamlama}">Günaydın, Ali!</div>
+        <div class="calan-saat" data-canli-saat th:data-24="${tema == null or tema.saatFormati24}">07:00</div>
+        <div class="calan-etiket" th:text="${kayit.etiket()}">Okul</div>
+        <div class="calan-halka" aria-hidden="true"><span></span><span></span><span></span></div>
+
+        <div class="calan-butonlar">
+            <button id="oyunBaslat" class="buton tam beyaz buyuk" type="button" th:if="${kayit.oyunKodu() != null}">
+                <span th:text="${kayit.oyunAdi()} + ' oyununu başlat'">Matematik oyununu başlat</span>
+            </button>
+            <button id="sustur" class="buton tam beyaz buyuk" type="button" th:if="${kayit.oyunKodu() == null}">Sustur</button>
+            <button id="ertele" class="buton tam saydam" type="button" th:if="${kayit.kalanErtelemeHakki() > 0}"
+                    th:text="${kayit.ertelemeDakika()} + ' dk ertele (' + ${kayit.kalanErtelemeHakki()} + ' hak)'">5 dk ertele</button>
+            <p class="calan-not" th:if="${kayit.kalanErtelemeHakki() == 0}">Erteleme hakkın kalmadı, kalkma vakti!</p>
+        </div>
+    </section>
+
+    <!-- 2) Mini oyun ekrani -->
+    <section id="bolumOyun" class="calan-bolum oyun-bolum" hidden>
+        <div class="oyun-ust">
+            <strong th:text="${kayit.oyunAdi()}">Matematik</strong>
+            <span class="cip" th:text="${T(com.interaktif.alarm.kontrol.Gorunum).ZORLUKLAR.get(kayit.zorluk())}">Orta</span>
+        </div>
+        <div id="oyunMesaj" class="uyari uyari-hata" hidden></div>
+        <div id="oyunAlani" class="oyun-alani"></div>
+    </section>
+
+    <!-- 3) Sonuc ekrani -->
+    <section id="bolumSonuc" class="calan-bolum" hidden>
+        <div class="sonuc-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="56" height="56"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h1 id="sonucBaslik">Günaydın!</h1>
+        <p id="sonucMetin">Alarm susturuldu.</p>
+    </section>
+
+    <!-- Tarayici sesi kullanici dokunmadan calmaya izin vermezse -->
+    <button id="sesAc" class="ses-ac" type="button" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Sesi açmak için dokun
+    </button>
+</main>
+
+<script th:src="@{/js/oyun-cercevesi.js}" defer></script>
+<script th:src="@{/js/calan-alarm.js}" defer></script>
+</body>
+</html>

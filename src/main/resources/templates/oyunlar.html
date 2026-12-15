@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/sablon :: head('Oyunlar')}"></head>
+<body>
+<header th:replace="~{fragments/sablon :: ustBar('', null)}"></header>
+
+<main class="sayfa">
+    <h2 class="bolum-baslik">Mini oyunlar</h2>
+    <p class="soluk kucuk" style="margin:-4px 4px 12px">Alarmını bu oyunlardan biriyle susturursun. Sabah sürpriz olmasın, önce burada antrenman yap.</p>
+
+    <div class="oyun-izgara">
+        <a class="kart oyun-kart" th:each="o : ${oyunlar}" th:href="@{/oyunlar/{kod}(kod=${o.kod})}"
+           style="margin:0;text-decoration:none;color:inherit">
+            <span class="kart-ikon" th:text="${T(com.interaktif.alarm.kontrol.Gorunum).OYUN_SIMGELERI.getOrDefault(o.kod, '🎮')}">🧮</span>
+            <h3 th:text="${o.ad}">Matematik</h3>
+            <p th:text="${o.aciklama}">Açıklama</p>
+            <span class="cip">Antrenman yap</span>
+        </a>
+    </div>
+</main>
+
+<nav th:replace="~{fragments/sablon :: altMenu('oyunlar')}"></nav>
+</body>
+</html>

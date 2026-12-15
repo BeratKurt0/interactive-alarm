@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Ortak <head>: tema rengi / deseni / karanlik mod kullanicinin tercihinden gelir -->
+<head th:fragment="head(baslik)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" th:content="${tema != null ? tema.temaRengi : '#6C5CE7'}">
+    <!-- Giris yapilmissa uygulama.js WebSocket bildirimlerine baglanir -->
+    <meta name="giris" content="evet" th:if="${tema != null}">
+    <!-- REST API'ye fetch ile yapilan POST isteklerinde CSRF token'i bu etiketlerden okunur -->
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title th:text="${baslik} + ' · İnteraktif Alarm'">İnteraktif Alarm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+    <style th:inline="css">
+        :root { --ana: [(${tema != null ? tema.temaRengi : '#6C5CE7'})]; }
+    </style>
+    <script th:inline="javascript">
+        document.documentElement.dataset.desen = /*[[${tema != null ? tema.temaDeseni.name() : 'DUZ'}]]*/ 'DUZ';
+        document.documentElement.dataset.koyu = /*[[${tema != null ? (tema.karanlikMod ? 'evet' : 'hayir') : 'oto'}]]*/ 'oto';
+    </script>
+    <script th:src="@{/js/uygulama.js}" defer></script>
+</head>
+
+<!-- Ust bar -->
+<header th:fragment="ustBar(baslik, geri)" class="ust-bar">
+    <a th:if="${geri != null}" th:href="@{${geri}}" class="ikon-buton" aria-label="Geri">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <a th:if="${geri == null}" th:href="@{/}" class="logo" aria-label="Ana sayfa">
+        <span class="logo-ikon">
+            <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9.5V13l2.5 1.6M4.5 5.5l3-2.5M19.5 5.5l-3-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </span>
+        <span>İnteraktif Alarm</span>
+    </a>
+    <h1 class="ust-baslik" th:if="${geri != null}" th:text="${baslik}">Başlık</h1>
+    <span class="bosluk"></span>
+</header>
+
+<!-- Bilgi / hata mesajlari -->
+<div th:fragment="mesajlar">
+    <div th:if="${bilgiMesaji}" class="uyari uyari-basari" role="status" th:text="${bilgiMesaji}">Kaydedildi</div>
+    <div th:if="${hataMesaji}" class="uyari uyari-hata" role="alert" th:text="${hataMesaji}">Hata</div>
+</div>
+
+<!-- Alt menu (telefon tarzi gezinme) -->
+<nav th:fragment="altMenu(aktif)" class="alt-menu" aria-label="Ana menü">
+    <a th:href="@{/}" th:classappend="${aktif == 'alarmlar'} ? 'aktif'">
+        <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5V13l2.5 1.6M4.5 5.5l3-2.5M19.5 5.5l-3-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Alarmlar</span>
+    </a>
+    <a th:href="@{/oyunlar}" th:classappend="${aktif == 'oyunlar'} ? 'aktif'">
+        <svg viewBox="0 0 24 24" width="24" height="24"><rect x="2.5" y="7" width="19" height="11" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 10.5v4M5.5 12.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="11.5" r="1.2" fill="currentColor"/><circle cx="17.8" cy="14" r="1.2" fill="currentColor"/></svg>
+        <span>Oyunlar</span>
+    </a>
+    <a th:href="@{/istatistik}" th:classappend="${aktif == 'istatistik'} ? 'aktif'">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>İstatistik</span>
+    </a>
+    <a th:href="@{/ayarlar}" th:classappend="${aktif == 'ayarlar'} ? 'aktif'">
+        <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Ayarlar</span>
+    </a>
+</nav>
+
+</body>
+</html>
