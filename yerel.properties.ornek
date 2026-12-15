@@ -1,0 +1,4 @@
+# Bu dosyayi 'yerel.properties' adiyla kopyalayin ve kendi MySQL bilgilerinizi yazin.
+# 'yerel.properties' .gitignore'dadir; GitHub'a GONDERILMEZ.
+spring.datasource.username=root
+spring.datasource.password=BURAYA_YEREL_MYSQL_SIFRENIZ

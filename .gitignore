@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Gizli / yerel ayarlar (GitHub'a gonderilmez) ###
+yerel.properties
+*.env
+*.pem

@@ -1,0 +1,115 @@
+# GitHub'a her push'ta projeyi derler, testleri calistirir ve JAR dosyasini uretir.
+#  - JAR, calismanin "Artifacts" bolumunden indirilebilir (interactive-alarm-jar).
+#  - "v" ile baslayan bir etiket (or. v1.0.0) gonderilirse JAR bir GitHub Release'e de eklenir.
+#  - Depo ayarlarinda EC2_HOST degiskeni tanimliysa, main dalindaki JAR otomatik olarak
+#    AWS EC2 sunucusuna kopyalanir ve servis yeniden baslatilir (bkz. docs/AWS_DAGITIM.md).
+name: Build ve Deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Derle, test et, JAR uret
+    runs-on: ubuntu-latest
+
+    # Testler gercek MySQL kullandigi icin CI'da gecici bir MySQL konteyneri acilir
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_test_sifre
+          MYSQL_DATABASE: interaktif_alarm
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci_test_sifre"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DB_URL: jdbc:mysql://127.0.0.1:3306/interaktif_alarm?createDatabaseIfNotExist=true
+      DB_USERNAME: root
+      DB_PASSWORD: ci_test_sifre
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 21 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Derle ve testleri calistir
+        run: ./mvnw -B verify
+
+      - name: JAR dosyasini yukle (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: interactive-alarm-jar
+          path: target/interactive-alarm.jar
+          retention-days: 30
+
+  release:
+    name: GitHub Release olustur
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: interactive-alarm-jar
+
+      - name: Release olustur ve JAR'i ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "${GITHUB_REF_NAME}" interactive-alarm.jar
+          --repo "${GITHUB_REPOSITORY}"
+          --title "Interactive Alarm ${GITHUB_REF_NAME}"
+          --generate-notes
+
+  deploy:
+    name: AWS EC2'ye gonder
+    needs: build
+    # Yalnizca main dalina push'ta (veya elle calistirildiginda) ve EC2_HOST tanimliysa
+    if: >-
+      vars.EC2_HOST != '' &&
+      (github.ref == 'refs/heads/main') &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      EC2_HOST: ${{ vars.EC2_HOST }}
+      EC2_USER: ${{ vars.EC2_USER || 'ubuntu' }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: interactive-alarm-jar
+
+      - name: SSH anahtarini hazirla
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          chmod 600 ~/.ssh/ec2.pem
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+      - name: JAR'i sunucuya kopyala ve servisi yeniden baslat
+        run: |
+          scp -i ~/.ssh/ec2.pem interactive-alarm.jar "$EC2_USER@$EC2_HOST:/tmp/interactive-alarm.jar"
+          ssh -i ~/.ssh/ec2.pem "$EC2_USER@$EC2_HOST" 'sudo /opt/interactive-alarm/guncelle.sh /tmp/interactive-alarm.jar'

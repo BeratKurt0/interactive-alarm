@@ -1,0 +1,22 @@
+# systemd servis tanimi: uygulamayi arka planda calistirir, sunucu acilinca otomatik baslatir,
+# cokerse yeniden baslatir. kurulum.sh bunu /etc/systemd/system/ altina kopyalar.
+#   Durum:   sudo systemctl status interactive-alarm
+#   Loglar:  sudo journalctl -u interactive-alarm -f
+[Unit]
+Description=Interactive Alarm (Spring Boot)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+User=alarm
+Group=alarm
+WorkingDirectory=/opt/interactive-alarm
+# DB_URL, DB_USERNAME, DB_PASSWORD burada tutulur (yalnizca root okuyabilir)
+EnvironmentFile=/etc/interactive-alarm.env
+ExecStart=/usr/bin/java -Xms128m -Xmx512m -Duser.timezone=Europe/Istanbul -jar /opt/interactive-alarm/interactive-alarm.jar --spring.profiles.active=prod
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
